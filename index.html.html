@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ticket Desk | Support ticket tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f3f5f7;--surface:#ffffff;--ink:#17202a;--muted:#5a6672;--line:#d7dde3;
+  --accent:#2457d6;--accent-ink:#ffffff;--ok:#1e8e5a;--ok-bg:#e0f3ea;--warn:#a65f00;--warn-bg:#fdeccd;--bad:#c0322b;--bad-bg:#fbe0de;
+  --display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
+  --body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){--bg:#10161d;--surface:#18212b;--ink:#e8edf2;--muted:#9aa7b4;--line:#2b3744;--accent:#6c9bff;--accent-ink:#0c1522;--ok:#4fd49a;--ok-bg:#12352a;--warn:#f0b453;--warn-bg:#3a2b10;--bad:#ff8a82;--bad-bg:#40191a}
+}
+:root[data-theme="dark"]{--bg:#10161d;--surface:#18212b;--ink:#e8edf2;--muted:#9aa7b4;--line:#2b3744;--accent:#6c9bff;--accent-ink:#0c1522;--ok:#4fd49a;--ok-bg:#12352a;--warn:#f0b453;--warn-bg:#3a2b10;--bad:#ff8a82;--bad-bg:#40191a}
+*{box-sizing:border-box}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 1rem/1.55 var(--body)}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.wrap{max-width:64rem;margin:0 auto;padding:0 1.25rem 3rem}
+header{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:1.5rem 0 1rem;flex-wrap:wrap}
+h1,h2,h3{font-family:var(--display);margin:0;line-height:1.15}
+h1{font-size:1.9rem;letter-spacing:-.01em}
+header p{margin:.25rem 0 0;color:var(--muted)}
+.btn{border:1.5px solid var(--accent);background:none;color:var(--accent);padding:.55rem 1rem;border-radius:.5rem;cursor:pointer;font-weight:500}
+.btn.primary{background:var(--accent);color:var(--accent-ink)}
+.btn.small{padding:.3rem .65rem;font-size:.9rem}
+.btn.danger{border-color:var(--line);color:var(--muted)}
+.btn.danger:hover{border-color:var(--bad);color:var(--bad)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5rem,1fr));gap:.9rem;margin:.5rem 0 1.25rem}
+.stat,.card{background:var(--surface);border:1px solid var(--line);border-radius:.75rem}
+.stat{padding:1rem 1.15rem}
+.stat b{display:block;font:700 2rem/1 var(--display);margin-bottom:.35rem}
+.stat span{color:var(--muted);font-size:.92rem}
+.stat.bad b{color:var(--bad)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;margin-bottom:1.5rem}
+.card{padding:1.25rem}
+.card h2{font-size:1.15rem;margin-bottom:.9rem}
+form{display:grid;gap:.75rem}
+label{display:grid;gap:.25rem;font-size:.92rem;color:var(--muted)}
+input,select{background:var(--bg);border:1px solid var(--line);border-radius:.45rem;padding:.55rem .65rem}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}
+.err{color:var(--bad);font-size:.9rem;min-height:1.2em;margin:0}
+.bars{display:grid;gap:.8rem}
+.bar-row{display:grid;grid-template-columns:5.5rem 1fr 2rem;gap:.7rem;align-items:center;font-size:.95rem}
+.track{height:.7rem;background:var(--line);border-radius:1rem;overflow:hidden}
+.track i{display:block;height:100%;background:var(--accent);border-radius:1rem;transition:width .5s ease}
+.hint{color:var(--muted);font-size:.9rem;margin:.9rem 0 0}
+.tools{display:flex;gap:.75rem;flex-wrap:wrap;margin-bottom:1rem}
+.tools input{flex:1;min-width:12rem}
+ul.tickets{list-style:none;margin:0;padding:0;display:grid;gap:.75rem}
+.ticket{background:var(--surface);border:1px solid var(--line);border-radius:.75rem;padding:1rem 1.15rem;display:grid;grid-template-columns:1fr auto;gap:.5rem 1rem;align-items:start}
+.ticket.breached{border-left:4px solid var(--bad)}
+.ticket h3{font-size:1.05rem;font-family:var(--body);font-weight:500}
+.ticket .id{color:var(--muted);font-size:.88rem;margin-right:.5rem}
+.meta{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin-top:.45rem;font-size:.9rem;color:var(--muted)}
+.badge{padding:.05rem .6rem;border-radius:2rem;font-size:.85rem;font-weight:500;background:var(--line);color:var(--ink)}
+.badge.Urgent{background:var(--bad-bg);color:var(--bad)}
+.badge.High{background:var(--warn-bg);color:var(--warn)}
+.badge.ok{background:var(--ok-bg);color:var(--ok)}
+.badge.bad{background:var(--bad-bg);color:var(--bad)}
+.acts{display:flex;gap:.5rem;align-items:center}
+.empty{text-align:center;color:var(--muted);padding:2rem 1rem;border:1px dashed var(--line);border-radius:.75rem}
+@media (max-width:760px){.grid{grid-template-columns:1fr}.ticket{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.track i{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Ticket Desk</h1>
+      <p>Log support tickets, track them against SLA targets, and see what needs attention first.</p>
+    </div>
+    <button class="btn small" id="reset" type="button">Reset demo data</button>
+  </header>
+
+  <section class="stats" aria-label="Summary">
+    <div class="stat"><b id="s-open">0</b><span>Open</span></div>
+    <div class="stat"><b id="s-prog">0</b><span>In progress</span></div>
+    <div class="stat"><b id="s-done">0</b><span>Resolved</span></div>
+    <div class="stat bad"><b id="s-breach">0</b><span>SLA breaches</span></div>
+  </section>
+
+  <div class="grid">
+    <section class="card" aria-labelledby="new-h">
+      <h2 id="new-h">New ticket</h2>
+      <form id="form" novalidate>
+        <label>Issue
+          <input id="f-title" maxlength="90" placeholder="e.g. Refund not received for returned order" autocomplete="off">
+        </label>
+        <div class="row">
+          <label>Customer
+            <input id="f-who" maxlength="40" placeholder="Name" autocomplete="off">
+          </label>
+          <label>Category
+            <select id="f-cat"><option>Delivery</option><option>Refund</option><option>Payment</option><option>Account</option><option>Product</option></select>
+          </label>
+        </div>
+        <label>Priority
+          <select id="f-pri"><option>Low</option><option selected>Medium</option><option>High</option><option>Urgent</option></select>
+        </label>
+        <p class="err" id="err" role="alert"></p>
+        <button class="btn primary" type="submit">Create ticket</button>
+      </form>
+      <p class="hint">Response targets: Urgent 4h, High 8h, Medium 24h, Low 72h.</p>
+    </section>
+
+    <section class="card" aria-labelledby="pri-h">
+      <h2 id="pri-h">Active tickets by priority</h2>
+      <div class="bars" id="bars"></div>
+      <p class="hint" id="chart-note"></p>
+    </section>
+  </div>
+
+  <section aria-labelledby="list-h">
+    <h2 id="list-h" style="margin-bottom:.9rem;font-size:1.3rem">All tickets</h2>
+    <div class="tools">
+      <input id="q" type="search" placeholder="Search by issue, customer or ID" aria-label="Search tickets">
+      <select id="flt" aria-label="Filter by status"><option value="">All statuses</option><option>Open</option><option>In progress</option><option>Resolved</option></select>
+    </div>
+    <ul class="tickets" id="list"></ul>
+  </section>
+</div>
+
+<script>
+(function(){
+var SLA={Urgent:4,High:8,Medium:24,Low:72},H=3600000,KEY='ticket-desk-v1';
+var tickets=load();
+
+function seed(){
+  var n=Date.now();
+  return [
+    {id:'T-1001',title:'Refund not received for returned order',who:'Ananya R.',cat:'Refund',pri:'High',status:'Open',created:n-6*H},
+    {id:'T-1002',title:'Payment deducted but order not placed',who:'Vikram S.',cat:'Payment',pri:'Urgent',status:'In progress',created:n-3.5*H},
+    {id:'T-1003',title:'Package marked delivered but not received',who:'Meera K.',cat:'Delivery',pri:'High',status:'Open',created:n-9*H},
+    {id:'T-1004',title:'Cannot update phone number on account',who:'Rahul D.',cat:'Account',pri:'Low',status:'Open',created:n-20*H},
+    {id:'T-1005',title:'Received wrong colour of product',who:'Sneha P.',cat:'Product',pri:'Medium',status:'In progress',created:n-10*H},
+    {id:'T-1006',title:'Invoice needs GST details corrected',who:'Arjun M.',cat:'Payment',pri:'Medium',status:'Resolved',created:n-30*H,resolved:n-12*H}
+  ];
+}
+function load(){
+  try{var s=localStorage.getItem(KEY);if(s){var p=JSON.parse(s);if(Array.isArray(p))return p;}}catch(e){}
+  return seed();
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(tickets));}catch(e){}}
+function $(id){return document.getElementById(id);}
+function dur(ms){ms=Math.abs(ms);var h=Math.floor(ms/H),m=Math.floor(ms%H/60000);return h+'h '+m+'m';}
+function elapsed(t){return (t.status==='Resolved'&&t.resolved?t.resolved:Date.now())-t.created;}
+function breached(t){return elapsed(t)>SLA[t.pri]*H;}
+function left(t){return SLA[t.pri]*H-(Date.now()-t.created);}
+
+function render(){
+  var open=0,prog=0,done=0,br=0,byPri={Urgent:0,High:0,Medium:0,Low:0};
+  tickets.forEach(function(t){
+    if(t.status==='Open')open++;else if(t.status==='In progress')prog++;else done++;
+    if(breached(t))br++;
+    if(t.status!=='Resolved')byPri[t.pri]++;
+  });
+  $('s-open').textContent=open;$('s-prog').textContent=prog;$('s-done').textContent=done;$('s-breach').textContent=br;
+
+  var max=Math.max(1,byPri.Urgent,byPri.High,byPri.Medium,byPri.Low),bars=$('bars');
+  bars.textContent='';
+  ['Urgent','High','Medium','Low'].forEach(function(p){
+    var row=document.createElement('div');row.className='bar-row';
+    var l=document.createElement('span');l.textContent=p;
+    var tr=document.createElement('div');tr.className='track';
+    var i=document.createElement('i');i.style.width=(byPri[p]/max*100)+'%';tr.appendChild(i);
+    var c=document.createElement('span');c.textContent=byPri[p];
+    row.appendChild(l);row.appendChild(tr);row.appendChild(c);bars.appendChild(row);
+  });
+  $('chart-note').textContent=(open+prog)+' active ticket'+((open+prog)===1?'':'s')+' waiting on an agent.';
+
+  var q=$('q').value.trim().toLowerCase(),f=$('flt').value;
+  var rows=tickets.filter(function(t){
+    if(f&&t.status!==f)return false;
+    if(!q)return true;
+    return (t.title+' '+t.who+' '+t.id+' '+t.cat).toLowerCase().indexOf(q)>-1;
+  }).sort(function(a,b){
+    var ar=a.status==='Resolved',br2=b.status==='Resolved';
+    if(ar!==br2)return ar?1:-1;
+    if(!ar)return left(a)-left(b);
+    return b.created-a.created;
+  });
+
+  var ul=$('list');ul.textContent='';
+  if(!rows.length){
+    var e=document.createElement('li');e.className='empty';
+    e.textContent=tickets.length?'No tickets match your search. Clear the filters to see everything.':'No tickets yet. Create one using the form above.';
+    ul.appendChild(e);return;
+  }
+  rows.forEach(function(t){ul.appendChild(card(t));});
+}
+
+function card(t){
+  var li=document.createElement('li');li.className='ticket'+(breached(t)?' breached':'');
+  var main=document.createElement('div');
+  var h=document.createElement('h3');
+  var id=document.createElement('span');id.className='id';id.textContent=t.id;
+  h.appendChild(id);h.appendChild(document.createTextNode(t.title));
+  var meta=document.createElement('div');meta.className='meta';
+  function span(txt,cls){var s=document.createElement('span');if(cls)s.className=cls;s.textContent=txt;meta.appendChild(s);}
+  span(t.pri,'badge '+t.pri);
+  span(t.who||'Unknown customer');
+  span(t.cat);
+  if(t.status==='Resolved'){
+    span(breached(t)?'SLA breached, resolved in '+dur(elapsed(t)):'SLA met, resolved in '+dur(elapsed(t)),'badge '+(breached(t)?'bad':'ok'));
+  }else{
+    var l=left(t);
+    span(l<0?'Breached by '+dur(l):dur(l)+' left','badge '+(l<0?'bad':l<2*H?'High':'ok'));
+  }
+  main.appendChild(h);main.appendChild(meta);
+
+  var acts=document.createElement('div');acts.className='acts';
+  var sel=document.createElement('select');sel.setAttribute('aria-label','Status for '+t.id);
+  ['Open','In progress','Resolved'].forEach(function(s){
+    var o=document.createElement('option');o.textContent=s;if(s===t.status)o.selected=true;sel.appendChild(o);
+  });
+  sel.addEventListener('change',function(){
+    t.status=sel.value;
+    if(t.status==='Resolved')t.resolved=Date.now();else delete t.resolved;
+    save();render();
+  });
+  var del=document.createElement('button');del.type='button';del.className='btn small danger';del.textContent='Delete';
+  del.setAttribute('aria-label','Delete '+t.id);
+  del.addEventListener('click',function(){
+    tickets=tickets.filter(function(x){return x.id!==t.id;});save();render();
+  });
+  acts.appendChild(sel);acts.appendChild(del);
+  li.appendChild(main);li.appendChild(acts);
+  return li;
+}
+
+$('form').addEventListener('submit',function(e){
+  e.preventDefault();
+  var title=$('f-title').value.trim();
+  if(!title){$('err').textContent='Describe the issue before creating the ticket.';$('f-title').focus();return;}
+  $('err').textContent='';
+  var next=tickets.reduce(function(m,t){return Math.max(m,parseInt(t.id.slice(2),10)||0);},1000)+1;
+  tickets.push({id:'T-'+next,title:title,who:$('f-who').value.trim(),cat:$('f-cat').value,pri:$('f-pri').value,status:'Open',created:Date.now()});
+  $('f-title').value='';$('f-who').value='';
+  save();render();
+});
+$('q').addEventListener('input',render);
+$('flt').addEventListener('change',render);
+$('reset').addEventListener('click',function(){tickets=seed();save();render();});
+setInterval(render,60000);
+render();
+})();
+</script>
+</body>
+</html>
